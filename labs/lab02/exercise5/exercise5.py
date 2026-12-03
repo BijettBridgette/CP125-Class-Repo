@@ -1,5 +1,6 @@
 
 def is_valid_multiple(amount):
+    
     """
     Checks if the amount is a multiple of RM10.
     """
