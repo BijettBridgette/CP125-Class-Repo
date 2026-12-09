@@ -23,7 +23,14 @@ PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 _state = {}
 
 
+def debugger_attached():
+    # Paused on a breakpoint, the clock keeps running, so no time limit while debugging.
+    return sys.gettrace() is not None or "debugpy" in sys.modules
+
+
 def run_with_time_limit(task, what):
+    if debugger_attached():
+        return task()
     result = {}
 
     def target():
@@ -129,7 +136,7 @@ def test_output_unchanged():
     load_module()
     try:
         done = subprocess.run([sys.executable, PATH], capture_output=True, text=True,
-                              stdin=subprocess.DEVNULL, timeout=TIME_LIMIT)
+                              stdin=subprocess.DEVNULL, timeout=None if debugger_attached() else TIME_LIMIT)
     except subprocess.TimeoutExpired:
         pytest.fail(f"{EXERCISE}.py took too long (over {TIME_LIMIT} seconds) - check for a loop that never ends")
     if done.returncode != 0:

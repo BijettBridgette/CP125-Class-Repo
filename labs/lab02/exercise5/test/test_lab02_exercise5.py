@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import sys
 import threading
 
 import pytest
@@ -26,7 +27,14 @@ PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 _state = {}
 
 
+def debugger_attached():
+    # Paused on a breakpoint, the clock keeps running, so no time limit while debugging.
+    return sys.gettrace() is not None or "debugpy" in sys.modules
+
+
 def run_with_time_limit(task, what):
+    if debugger_attached():
+        return task()
     result = {}
 
     def target():

@@ -1,5 +1,6 @@
 import importlib.util
 import os
+import sys
 import threading
 
 import pytest
@@ -12,7 +13,14 @@ TIME_LIMIT = 10  # seconds, so a loop that never ends cannot freeze the tests
 _state = {}
 
 
+def debugger_attached():
+    # Paused on a breakpoint, the clock keeps running, so no time limit while debugging.
+    return sys.gettrace() is not None or "debugpy" in sys.modules
+
+
 def run_with_time_limit(task, what):
+    if debugger_attached():
+        return task()
     result = {}
 
     def target():
